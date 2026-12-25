@@ -1,0 +1,83 @@
+LABORATORY WORK 9 — UNIT AND INTEGRATION TESTS
+=================================================
+
+Repository: https://github.com/oojoseph67/basics-backend-lab09-testing
+Initial code commit: 9df6396
+
+WHAT WAS BUILT
+--------------
+Task API (Ktor + in-memory repository) with a tested service layer:
+- `models/TaskModels.kt` — Task, CreateTaskRequest, ValidationError,
+  ServiceResult, LocalDateTimeSerializer
+- `repositories/TaskRepository.kt` + `InMemoryTaskRepository.kt`
+- `services/TaskService.kt` — validation + CRUD returning ServiceResult
+- `routes/TaskRoutes.kt` — REST routes under /api/tasks
+- `Application.kt` — Ktor server
+
+TESTS
+-----
+Unit tests (MockK + JUnit 5) — `src/test/kotlin/com/example/services/TaskServiceTest.kt`:
+  1. createTask should return success when input is valid
+  2. createTask should return validation error when title is blank
+  3. createTask should return validation error when priority is out of range
+  4. getTask should return success when task exists
+  5. getTask should return not found when task does not exist
+  6. deleteTask should return not found when task does not exist
+  7. deleteTask should return success when task is deleted
+
+Integration tests (Ktor `testApplication`) — `src/test/kotlin/com/example/routes/TaskRoutesTest.kt`:
+  1. GET all tasks should return empty list initially
+  2. POST task should create task and return 201
+  3. POST task with blank title should return 400
+  4. GET task by id should return 404 when not found
+  5. full CRUD lifecycle should work (create -> get -> update -> delete -> 404)
+
+HOW TO RUN
+----------
+    ./gradlew clean test jacocoTestReport --console=plain
+Result: all 12 tests PASSED, BUILD SUCCESSFUL (see screenshots).
+
+JACOCO COVERAGE
+---------------
+Reports generated under build/reports/jacoco/test/:
+- html/index.html (browsable report)
+- jacocoTestReport.csv / jacocoTestReport.xml
+Package summary from the CSV (lines / instructions):
+    com.example             lines   0.0%   instr  0.0%  (ApplicationKt.main entry point not unit-tested)
+    com.example.models      lines  86.5%   instr 46.7%
+    com.example.repositories lines 76.9%   instr 57.4%
+    com.example.routes      lines  48.7%   instr 45.3%
+    com.example.services    lines  71.1%   instr 72.2%
+
+SCREENSHOTS (IntelliJ window only)
+----------------------------------
+- screenshots/01-service-tests.png     — TaskServiceTest.kt open; terminal shows
+  the 7 unit tests PASSED and BUILD SUCCESSFUL.
+- screenshots/02-route-tests.png       — terminal shows the 5 TaskRoutesTest
+  integration tests PASSED and BUILD SUCCESSFUL.
+- screenshots/03-coverage-summary.png  — JaCoCo package coverage summary computed
+  directly from build/reports/jacoco/test/jacocoTestReport.csv.
+
+Screenshots 01 and 02 are two greps over the output of ONE full
+`./gradlew clean test jacocoTestReport --console=plain` run saved in
+/tmp/lab9.log, so all 12 tests belong to the same build.
+
+DELIVERABLES CHECKLIST
+----------------------
+[x] Task API with repository/service/routes layers
+[x] 7 MockK unit tests for TaskService
+[x] 5 Ktor testApplication integration tests for routes
+[x] JaCoCo plugin + HTML/CSV/XML report generation
+[x] Test logging for passed/failed/skipped events
+[x] Screenshots of test results and coverage (IntelliJ window only)
+[x] README.md and notes.txt
+[x] Public GitHub repository pushed
+
+DEVIATIONS / NOTES
+------------------
+- Added `src/main/resources/logback.xml`.
+- `tasks.test` uses JUnit Platform, testLogging events passed/failed/skipped
+  and `finalizedBy(tasks.jacocoTestReport)`; jacoco toolVersion 0.8.11.
+- Kotlin compiler emits one harmless warning in TaskServiceTest
+  ("No cast needed" after assertTrue(result is ServiceResult.NotFound));
+  it does not affect the tests.
